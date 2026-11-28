@@ -1,0 +1,16 @@
+# 本地工具与工作记录
+.workbuddy/
+
+# 构建产物与依赖
+backend/target/
+frontend/dist/
+frontend/node_modules/
+
+# IDE 配置
+.idea/
+*.iml
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log
