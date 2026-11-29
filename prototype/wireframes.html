@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>低保真线框图 · 高校就业信息与去向分析平台</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:#eceef2; color:#3a3d4a; padding:44px 28px 80px;
+  }
+  .wrap { max-width:1120px; margin:0 auto; }
+
+  /* ---------- 文档头 ---------- */
+  .doc-head { margin-bottom:36px; }
+  .doc-head .badge {
+    display:inline-block; font-size:11px; letter-spacing:2px; font-weight:600;
+    color:#6b6f80; border:1.5px dashed #a9adbd; padding:6px 14px; border-radius:999px; margin-bottom:14px;
+  }
+  .doc-head h1 { font-size:30px; letter-spacing:-.5px; color:#2b2e3a; }
+  .doc-head p { margin-top:10px; color:#7c8091; font-size:14px; line-height:1.8; max-width:720px; }
+  .legend { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .legend span {
+    font-size:11px; color:#6b6f80; background:#f6f7fa; border:1px solid #d9dbe4;
+    padding:5px 11px; border-radius:999px;
+  }
+
+  /* ---------- 图框 ---------- */
+  .sheet { margin-bottom:52px; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .sheet-head h2 { font-size:18px; color:#2b2e3a; }
+  .sheet-head small { font-size:11px; color:#9296a6; letter-spacing:1.5px; }
+  .chrome {
+    background:#fff; border:2px solid #c9ccd8; border-radius:10px; overflow:hidden;
+    box-shadow:0 6px 22px rgba(50,55,80,.08);
+  }
+  .chrome-bar { display:flex; align-items:center; gap:6px; padding:9px 12px; border-bottom:2px solid #c9ccd8; background:#f6f7fa; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#c9ccd8; }
+  .url {
+    flex:1; margin-left:8px; height:20px; border-radius:10px; background:#e9ebf1;
+    display:flex; align-items:center; padding:0 10px;
+  }
+  .url i { font-style:normal; font-size:10px; color:#9296a6; font-family:Consolas,monospace; }
+  .stage { padding:22px; background:#fff; }
+
+  /* ---------- 线框原子 ---------- */
+  .b { background:#d9dbe3; border-radius:4px; }
+  .b.lt { background:#e8e9ef; }
+  .b.dk { background:#b9bcc7; }
+  .bo { background:#fff; border:2px solid #c9ccd8; border-radius:6px; }
+  .circ { border:2px solid #b9bcc7; border-radius:50%; background:#e8e9ef; flex:none; }
+  .imgph {
+    border:2px solid #c9ccd8; border-radius:6px; background:
+      linear-gradient(to top right, transparent calc(50% - .8px), #c9ccd8 calc(50% - .8px) calc(50% + .8px), transparent calc(50% + .8px)),
+      linear-gradient(to bottom right, transparent calc(50% - .8px), #c9ccd8 calc(50% - .8px) calc(50% + .8px), transparent calc(50% + .8px)),
+      #f1f2f6;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .imgph i { font-style:normal; font-size:10px; color:#a2a5b4; letter-spacing:1px; }
+  .btn {
+    border:2px solid #b9bcc7; border-radius:6px; background:#fff;
+    font-size:11px; color:#84889a; display:inline-flex; align-items:center; justify-content:center;
+    padding:0 14px; height:30px; flex:none; white-space:nowrap;
+  }
+  .btn.solid { background:#d9dbe3; color:#3a3d4a; font-weight:600; }
+  .btn.sm { height:24px; padding:0 10px; font-size:10px; }
+  .inp {
+    border:2px solid #c9ccd8; border-radius:6px; background:#fbfcfe;
+    display:flex; align-items:center; padding:0 10px; gap:6px; height:32px;
+  }
+  .inp .ph { height:8px; border-radius:4px; background:#e3e5ec; }
+  .tag { border:1.5px solid #c9ccd8; border-radius:999px; padding:2px 9px; font-size:10px; color:#84889a; white-space:nowrap; }
+  .anno {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:16px; height:16px; border-radius:50%; flex:none;
+    background:#e05252; color:#fff; font-size:10px; font-weight:700;
+  }
+  .row { display:flex; align-items:center; }
+  .grow { flex:1; min-width:0; }
+
+  /* ---------- 注释列表 ---------- */
+  .notes { margin-top:12px; border:2px solid #d9dbe4; border-radius:8px; background:#f6f7fa; padding:12px 16px; }
+  .notes h4 { font-size:12px; color:#6b6f80; letter-spacing:1px; margin-bottom:8px; }
+  .notes ul { list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:6px 24px; }
+  .notes li { display:flex; gap:8px; align-items:baseline; font-size:12.5px; color:#5d6170; line-height:1.55; }
+  .notes .anno { transform:translateY(2px); }
+
+  /* ---------- 顶栏导航（通用） ---------- */
+  .wf-top { display:flex; align-items:center; gap:10px; padding-bottom:14px; border-bottom:2px solid #e3e5ec; }
+  .navpills { display:flex; gap:5px; }
+  .navpills .np { height:26px; padding:0 9px; border-radius:6px; border:2px solid transparent; display:flex; align-items:center; }
+  .np .b { height:7px; border-radius:3px; }
+  .np.on { border-color:#b9bcc7; background:#f1f2f6; }
+
+  /* ---------- 登录页 ---------- */
+  .login { display:grid; grid-template-columns:1fr 1fr; min-height:430px; border:2px solid #c9ccd8; border-radius:8px; overflow:hidden; }
+  .login-l { background:#e8e9ef; padding:34px; display:flex; flex-direction:column; gap:0; }
+  .login-r { padding:44px 52px; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+  .stat3 { display:flex; gap:12px; margin-top:auto; }
+  .stat3 .st { flex:1; border:2px solid #c9ccd8; border-radius:6px; padding:12px; background:#fff; }
+
+  /* ---------- 通用面板 ---------- */
+  .panel { border:2px solid #d9dbe4; border-radius:8px; padding:16px; background:#fff; }
+  .panel + .panel { margin-top:14px; }
+  .ph-head { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+
+  /* 表格 */
+  .tbl { border:2px solid #d9dbe4; border-radius:8px; overflow:hidden; }
+  .tbl .tr { display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1.5px solid #ecEDf2; }
+  .tbl .tr:last-child { border-bottom:none; }
+  .tbl .tr.hd { background:#f1f2f6; }
+  .cell { flex:none; }
+  .cell.grow { flex:1; }
+
+  /* 分页 */
+  .pager { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+  .pg { display:flex; gap:5px; }
+  .pg .p { width:26px; height:26px; border:2px solid #c9ccd8; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#84889a; }
+  .pg .p.on { background:#d9dbe3; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="doc-head">
+    <span class="badge">LOW-FIDELITY WIREFRAME · V1.0 · 2026.11</span>
+    <h1>高校就业信息与去向分析平台 — 低保真线框图</h1>
+    <p>与现行实现逐页对应的结构原型。线框仅表达信息层级与布局关系，不含视觉样式（配色 / 字体 / 圆角质感以高保真稿为准）。灰条 = 文本，交叉框 = 图片/图表占位，圆形 = 图标/头像，红点 = 结构标注。</p>
+    <div class="legend">
+      <span>▭ 灰条 = 文本占位</span><span>⊠ 交叉框 = 图表/图片占位</span><span>○ 圆 = 图标/头像</span><span>▸ 红点编号 = 页面下方注释</span><span>桌面端 1440px 基准</span>
+    </div>
+  </header>
+
+  <!-- ============ 1. 登录页 ============ -->
+  <section class="sheet">
+    <div class="sheet-head"><h2>01 登录页</h2><small>SCREEN / LOGIN</small></div>
+    <div class="chrome">
+      <div class="chrome-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url"><i>/login</i></div></div>
+      <div class="stage">
+        <div class="login">
+          <div class="login-l">
+            <div class="row" style="gap:10px;">
+              <div class="circ" style="width:34px;height:34px;"></div>
+              <div><div class="b dk" style="width:120px;height:10px;"></div><div class="b lt" style="width:170px;height:6px;margin-top:5px;"></div></div>
+            </div>
+            <div style="margin-top:56px;">
+              <div class="b dk" style="width:150px;height:9px;"></div>
+              <div class="b dk" style="width:280px;height:22px;margin-top:14px;"></div>
+              <div class="b dk" style="width:240px;height:22px;margin-top:10px;"></div>
+              <div class="b" style="width:230px;height:8px;margin-top:18px;"></div>
+              <div class="b" style="width:190px;height:8px;margin-top:8px;"></div>
+            </div>
+            <div class="stat3">
+              <div class="st"><div class="b dk" style="width:34px;height:16px;"></div><div class="b lt" style="width:70%;height:6px;margin-top:8px;"></div></div>
+              <div class="st"><div class="b dk" style="width:34px;height:16px;"></div><div class="b lt" style="width:70%;height:6px;margin-top:8px;"></div></div>
+              <div class="st"><div class="b dk" style="width:34px;height:16px;"></div><div class="b lt" style="width:70%;height:6px;margin-top:8px;"></div></div>
+            </div>
+          </div>
+          <div class="login-r">
+            <div class="row" style="gap:8px;"><span class="anno">1</span><div class="b dk" style="width:110px;height:7px;"></div></div>
+            <div class="b dk" style="width:120px;height:18px;"></div>
+            <div class="b" style="width:200px;height:7px;"></div>
+            <div class="b dk" style="width:70px;height:8px;margin-top:10px;"></div>
+            <div class="inp"><span class="anno">2</span><div class="ph" style="width:45%;"></div></div>
+            <div class="b dk" style="width:70px;height:8px;margin-top:6px;"></div>
+            <div class="inp"><span class="anno">3</span><div class="ph" style="width:35%;"></div></div>
+            <div class="row" style="justify-content:space-between; margin-top:4px;">
+              <div class="row" style="gap:6px;"><span class="circ" style="width:13px;height:13px;"></span><div class="b" style="width:60px;height:7px;"></div></div>
+              <div class="b" style="width:110px;height:7px;"></div>
+            </div>
+            <div class="btn solid" style="height:40px;"><span class="anno" style="margin-right:8px;">4</span>登录系统</div>
+            <div style="border:2px dashed #d9dbe4; border-radius:6px; padding:12px; display:flex; gap:6px; align-items:center;"><div class="b" style="width:90px;height:7px;"></div><span class="tag">管理员</span><span class="tag">指导教师</span><span class="tag">学院管理员</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h4>注释 · ANNOTATIONS</h4>
+      <ul>
+        <li><span class="anno">1</span>身份提示行：当前登录入口为管理员端</li>
+        <li><span class="anno">2</span>账号输入框（支持记住账号回填）</li>
+        <li><span class="anno">3</span>密码输入框（密文显示）</li>
+        <li><span class="anno">4</span>主操作按钮：校验通过后写入 token 并跳转首页</li>
+        <li><span class="anno">5</span>左侧品牌区：定位文案 + 平台规模三项统计，占视觉主位</li>
+        <li><span class="anno">6</span>演示账号快捷提示区，降低演示环境使用门槛</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 2. 数据驾驶舱 ============ -->
+  <section class="sheet">
+    <div class="sheet-head"><h2>02 数据驾驶舱</h2><small>SCREEN / DASHBOARD</small></div>
+    <div class="chrome">
+      <div class="chrome-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url"><i>/dashboard</i></div></div>
+      <div class="stage">
+        <!-- 顶部导航 -->
+        <div class="wf-top">
+          <div class="circ" style="width:30px;height:30px;"></div>
+          <div><div class="b dk" style="width:110px;height:9px;"></div><div class="b lt" style="width:150px;height:5px;margin-top:4px;"></div></div>
+          <div class="navpills grow" style="justify-content:center;">
+            <div class="np"><div class="b lt" style="width:20px;"></div></div>
+            <div class="np on"><div class="b dk" style="width:34px;"></div></div>
+            <div class="np"><div class="b lt" style="width:34px;"></div></div>
+            <div class="np"><div class="b lt" style="width:30px;"></div></div>
+            <div class="np"><div class="b lt" style="width:36px;"></div></div>
+            <div class="np"><div class="b lt" style="width:28px;"></div></div>
+          </div>
+          <div class="inp" style="width:180px;height:26px;"><div class="ph" style="width:60%;"></div></div>
+          <div class="circ" style="width:22px;height:22px;"></div><div class="circ" style="width:22px;height:22px;"></div><div class="circ" style="width:22px;height:22px;"></div>
+          <div class="circ" style="width:26px;height:26px;"></div>
+        </div>
+        <!-- 页头 -->
+        <div class="row" style="justify-content:space-between; margin:18px 0 14px;">
+          <div>
+            <div class="b dk" style="width:90px;height:7px;"></div>
+            <div class="b dk" style="width:180px;height:16px;margin-top:7px;"></div>
+            <div class="b lt" style="width:230px;height:6px;margin-top:6px;"></div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <span class="tag">2026 届 ▾</span>
+            <span class="anno">1</span>
+            <div class="btn">刷新数据</div>
+            <div class="btn solid">导出报告</div>
+          </div>
+        </div>
+        <!-- Hero 数据舞台 -->
+        <div class="panel" style="display:grid; grid-template-columns:1.2fr .8fr .9fr; gap:16px;">
+          <div style="border-right:2px solid #ecEDf2; padding-right:14px;">
+            <div class="row" style="gap:8px;"><div class="b dk" style="width:8px;height:8px;border-radius:50%;"></div><div class="b" style="width:120px;height:7px;"></div></div>
+            <div class="row" style="gap:10px; margin-top:14px; align-items:flex-end;">
+              <div class="b dk" style="width:74px;height:52px;border-radius:8px;"></div>
+              <div><div class="b dk" style="width:150px;height:12px;"></div><div class="b" style="width:170px;height:7px;margin-top:7px;"></div></div>
+            </div>
+            <div class="row" style="gap:6px; margin-top:16px;">
+              <span class="tag">签约就业</span><span class="tag">升学深造</span><span class="tag">灵活就业</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div class="imgph" style="width:130px;height:130px;border-radius:50%;"><i>64.3%</i></div>
+            <div class="b lt" style="width:110px;height:6px;"></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; border-left:2px solid #ecEDf2; padding-left:14px;">
+            <div class="bo" style="padding:10px;"><div class="b lt" style="width:60%;height:6px;"></div><div class="row" style="gap:8px;margin-top:7px;"><div class="b dk" style="width:26px;height:16px;"></div><div class="b" style="width:70px;height:6px;"></div></div></div>
+            <div class="bo" style="padding:10px;"><div class="b lt" style="width:60%;height:6px;"></div><div class="row" style="gap:8px;margin-top:7px;"><div class="b dk" style="width:26px;height:16px;"></div><div class="b" style="width:70px;height:6px;"></div></div></div>
+          </div>
+        </div>
+        <!-- 指标卡 -->
+        <div class="row" style="gap:12px; margin-top:14px;">
+          <span class="anno">2</span>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:55%;height:6px;"></div><div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:8px;"><div class="b dk" style="width:44px;height:20px;"></div><div class="circ" style="width:22px;height:22px;"></div></div><div class="b lt" style="width:80%;height:5px;margin-top:9px;"></div></div>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:55%;height:6px;"></div><div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:8px;"><div class="b dk" style="width:44px;height:20px;"></div><div class="circ" style="width:22px;height:22px;"></div></div><div class="b lt" style="width:80%;height:5px;margin-top:9px;"></div></div>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:55%;height:6px;"></div><div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:8px;"><div class="b dk" style="width:44px;height:20px;"></div><div class="circ" style="width:22px;height:22px;"></div></div><div class="b lt" style="width:80%;height:5px;margin-top:9px;"></div></div>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:55%;height:6px;"></div><div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:8px;"><div class="b dk" style="width:44px;height:20px;"></div><div class="circ" style="width:22px;height:22px;"></div></div><div class="b lt" style="width:80%;height:5px;margin-top:9px;"></div></div>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:55%;height:6px;"></div><div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:8px;"><div class="b dk" style="width:44px;height:20px;"></div><div class="circ" style="width:22px;height:22px;"></div></div><div class="b lt" style="width:80%;height:5px;margin-top:9px;"></div></div>
+        </div>
+        <!-- 图表区 -->
+        <div class="row" style="gap:14px; margin-top:14px; align-items:stretch;">
+          <div class="panel grow" style="flex:2;">
+            <div class="ph-head"><span class="tag">TREND</span><div class="b dk" style="width:130px;height:9px;"></div><div class="grow"></div><div class="btn sm">年度趋势</div></div>
+            <div class="imgph" style="height:150px;"><span class="anno" style="position:absolute;margin-top:-40px;">3</span><i>折线图 · 落实率/升学率</i></div>
+          </div>
+          <div class="panel" style="flex:1;">
+            <div class="ph-head"><span class="tag">DIST</span><div class="b dk" style="width:100px;height:9px;"></div></div>
+            <div class="imgph" style="height:150px;"><i>环形图 · 去向占比</i></div>
+            <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap;"><span class="tag">签约</span><span class="tag">升学</span><span class="tag">灵活</span><span class="tag">自主</span></div>
+          </div>
+        </div>
+        <div class="row" style="gap:14px; margin-top:14px; align-items:stretch;">
+          <div class="panel grow" style="flex:1;">
+            <div class="ph-head"><div class="b dk" style="width:120px;height:9px;"></div></div>
+            <div class="imgph" style="height:120px;"><i>柱状图 · 月度落实</i></div>
+          </div>
+          <div class="panel grow" style="flex:1;">
+            <div class="ph-head"><div class="b dk" style="width:140px;height:9px;"></div></div>
+            <div class="tbl">
+              <div class="tr hd"><div class="b dk cell" style="width:80px;height:7px;"></div><div class="b dk cell grow" style="height:7px;"></div><div class="b dk cell" style="width:50px;height:7px;"></div></div>
+              <div class="tr"><div class="b cell" style="width:80px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:50px;height:7px;"></div></div>
+              <div class="tr"><div class="b cell" style="width:80px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:50px;height:7px;"></div></div>
+              <div class="tr"><div class="b cell" style="width:80px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:50px;height:7px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h4>注释 · ANNOTATIONS</h4>
+      <ul>
+        <li><span class="anno">1</span>页头操作区：届别切换（联动全部数据）· 刷新 · 导出报告</li>
+        <li><span class="anno">2</span>五张核心指标卡：总数 / 已落实 / 落实率 / 升学 / 待落实，含迷你走势线</li>
+        <li><span class="anno">3</span>近五年趋势折线图（落实率 + 升学贡献双线）</li>
+        <li><span class="anno">4</span>Hero 数据舞台：当届落实总数 + 环形仪表 + 右侧待办提示卡（待落实/待审核），为页面视觉焦点</li>
+        <li><span class="anno">5</span>顶部导航为图标+文字胶囊，当前页高亮；右侧为全局搜索、主题切换、通知、用户菜单</li>
+        <li><span class="anno">6</span>底部：月度落实柱状图 + 学院质量矩阵表</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 3. 多维统计分析 ============ -->
+  <section class="sheet">
+    <div class="sheet-head"><h2>03 多维统计分析</h2><small>SCREEN / ANALYSIS</small></div>
+    <div class="chrome">
+      <div class="chrome-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url"><i>/analysis</i></div></div>
+      <div class="stage">
+        <div class="wf-top">
+          <div class="circ" style="width:30px;height:30px;"></div>
+          <div><div class="b dk" style="width:110px;height:9px;"></div><div class="b lt" style="width:150px;height:5px;margin-top:4px;"></div></div>
+          <div class="navpills grow" style="justify-content:center;">
+            <div class="np"><div class="b lt" style="width:20px;"></div></div>
+            <div class="np"><div class="b lt" style="width:34px;"></div></div>
+            <div class="np on"><div class="b dk" style="width:34px;"></div></div>
+            <div class="np"><div class="b lt" style="width:30px;"></div></div>
+            <div class="np"><div class="b lt" style="width:36px;"></div></div>
+            <div class="np"><div class="b lt" style="width:28px;"></div></div>
+          </div>
+          <div class="inp" style="width:180px;height:26px;"><div class="ph" style="width:60%;"></div></div>
+          <div class="circ" style="width:22px;height:22px;"></div><div class="circ" style="width:22px;height:22px;"></div><div class="circ" style="width:22px;height:22px;"></div>
+          <div class="circ" style="width:26px;height:26px;"></div>
+        </div>
+        <div class="row" style="justify-content:space-between; margin:18px 0 14px;">
+          <div>
+            <div class="b dk" style="width:110px;height:7px;"></div>
+            <div class="b dk" style="width:150px;height:16px;margin-top:7px;"></div>
+            <div class="b lt" style="width:220px;height:6px;margin-top:6px;"></div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <span class="anno">1</span>
+            <div class="inp" style="width:90px;"><div class="ph" style="width:60%;"></div></div>
+            <div class="inp" style="width:110px;"><div class="ph" style="width:60%;"></div></div>
+            <div class="btn">重新计算</div>
+            <div class="btn solid">导出分析</div>
+          </div>
+        </div>
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="row" style="gap:6px;"><span class="tag">快照</span><span class="tag">LIVE</span></div>
+            <div class="b dk" style="width:190px;height:16px;margin-top:10px;"></div>
+            <div class="b lt" style="width:220px;height:6px;margin-top:8px;"></div>
+          </div>
+          <div class="bo" style="padding:12px 18px; text-align:center;"><div class="b lt" style="width:80px;height:6px;"></div><div class="b dk" style="width:40px;height:22px;margin:8px auto 0;"></div><div class="b lt" style="width:50px;height:5px;margin:7px auto 0;"></div></div>
+        </div>
+        <div class="row" style="gap:12px; margin-top:14px;">
+          <span class="anno">2</span>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:40%;height:6px;"></div><div class="b dk" style="width:60px;height:18px;margin-top:9px;"></div><div class="b lt" style="width:70%;height:5px;margin-top:9px;"></div></div>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:40%;height:6px;"></div><div class="b dk" style="width:60px;height:18px;margin-top:9px;"></div><div class="b lt" style="width:70%;height:5px;margin-top:9px;"></div></div>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:40%;height:6px;"></div><div class="b dk" style="width:60px;height:18px;margin-top:9px;"></div><div class="b lt" style="width:70%;height:5px;margin-top:9px;"></div></div>
+          <div class="panel grow" style="padding:12px;"><div class="b lt" style="width:40%;height:6px;"></div><div class="b dk" style="width:60px;height:18px;margin-top:9px;"></div><div class="b lt" style="width:70%;height:5px;margin-top:9px;"></div></div>
+        </div>
+        <div class="row" style="gap:14px; margin-top:14px; align-items:stretch;">
+          <div class="panel grow" style="flex:2;">
+            <div class="ph-head"><span class="tag">TREND</span><div class="b dk" style="width:120px;height:9px;"></div></div>
+            <div class="imgph" style="height:160px;"><i>折线图 · 历年落实率走势</i></div>
+          </div>
+          <div class="panel" style="flex:1;">
+            <div class="ph-head"><span class="tag">DIST</span><div class="b dk" style="width:90px;height:9px;"></div></div>
+            <div class="imgph" style="height:160px;"><span class="anno" style="position:absolute;margin-top:-30px;">3</span><i>环形图 · 去向结构</i></div>
+          </div>
+        </div>
+        <div class="row" style="gap:14px; margin-top:14px; align-items:stretch;">
+          <div class="panel grow" style="flex:1;">
+            <div class="ph-head"><div class="b dk" style="width:130px;height:9px;"></div></div>
+            <div class="imgph" style="height:130px;"><i>柱状图 · 学院对比</i></div>
+          </div>
+          <div class="panel grow" style="flex:1;">
+            <div class="ph-head"><div class="b dk" style="width:90px;height:9px;"></div></div>
+            <div class="imgph" style="height:130px;"><i>饼图 · 行业流向</i></div>
+          </div>
+          <div class="panel grow" style="flex:1;">
+            <div class="ph-head"><div class="b dk" style="width:110px;height:9px;"></div></div>
+            <div class="imgph" style="height:130px;"><i>折线图 · 月度曲线</i></div>
+          </div>
+        </div>
+        <div class="row" style="gap:14px; margin-top:14px; align-items:stretch;">
+          <div class="panel grow" style="flex:1;">
+            <div class="ph-head"><div class="b dk" style="width:100px;height:9px;"></div></div>
+            <div class="imgph" style="height:130px;"><span class="anno" style="position:absolute;margin-top:-30px;">4</span><i>雷达图 · 能力对标</i></div>
+          </div>
+          <div class="panel grow" style="flex:2;">
+            <div class="ph-head"><div class="b dk" style="width:150px;height:9px;"></div></div>
+            <div class="tbl">
+              <div class="tr hd"><div class="b dk cell" style="width:110px;height:7px;"></div><div class="b dk cell grow" style="height:7px;"></div><div class="b dk cell" style="width:60px;height:7px;"></div><div class="b dk cell" style="width:60px;height:7px;"></div><div class="b dk cell" style="width:60px;height:7px;"></div></div>
+              <div class="tr"><div class="b cell" style="width:110px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div></div>
+              <div class="tr"><div class="b cell" style="width:110px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div></div>
+              <div class="tr"><div class="b cell" style="width:110px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h4>注释 · ANNOTATIONS</h4>
+      <ul>
+        <li><span class="anno">1</span>筛选器：届别 + 学院，切换后全部图表按条件重算</li>
+        <li><span class="anno">2</span>四项 KPI：落实率 / 已落实 / 待落实 / 审核待办</li>
+        <li><span class="anno">3</span>去向结构环形图，与右侧趋势图并排</li>
+        <li><span class="anno">4</span>能力雷达对标图 + 学院就业质量矩阵表（可排序）</li>
+        <li><span class="anno">5</span>中部三联图：学院对比柱状 / 行业流向 / 月度曲线</li>
+        <li><span class="anno">6</span>右上角导出分析：生成当前筛选口径的汇总</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 4. 数据管理（学生档案模板） ============ -->
+  <section class="sheet">
+    <div class="sheet-head"><h2>04 数据管理页（以学生档案为例，去向 / 学院 / 审核 / 用户 / 公告复用同一模板）</h2><small>SCREEN / DATA-MANAGEMENT</small></div>
+    <div class="chrome">
+      <div class="chrome-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url"><i>/students</i></div></div>
+      <div class="stage">
+        <div class="wf-top">
+          <div class="circ" style="width:30px;height:30px;"></div>
+          <div><div class="b dk" style="width:110px;height:9px;"></div><div class="b lt" style="width:150px;height:5px;margin-top:4px;"></div></div>
+          <div class="navpills grow" style="justify-content:center;">
+            <div class="np"><div class="b lt" style="width:20px;"></div></div>
+            <div class="np on"><div class="b dk" style="width:34px;"></div></div>
+            <div class="np"><div class="b lt" style="width:34px;"></div></div>
+            <div class="np"><div class="b lt" style="width:30px;"></div></div>
+            <div class="np"><div class="b lt" style="width:36px;"></div></div>
+            <div class="np"><div class="b lt" style="width:28px;"></div></div>
+          </div>
+          <div class="inp" style="width:180px;height:26px;"><div class="ph" style="width:60%;"></div></div>
+          <div class="circ" style="width:22px;height:22px;"></div><div class="circ" style="width:22px;height:22px;"></div><div class="circ" style="width:22px;height:22px;"></div>
+          <div class="circ" style="width:26px;height:26px;"></div>
+        </div>
+        <div class="row" style="justify-content:space-between; margin:18px 0 14px;">
+          <div>
+            <div class="b dk" style="width:100px;height:7px;"></div>
+            <div class="b dk" style="width:140px;height:16px;margin-top:7px;"></div>
+            <div class="b lt" style="width:200px;height:6px;margin-top:6px;"></div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <span class="anno">1</span>
+            <div class="btn">刷新</div>
+            <div class="btn">导出 CSV</div>
+            <div class="btn">导入 CSV</div>
+            <div class="btn solid">+ 新增学生</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="row" style="gap:10px;">
+            <span class="anno">2</span>
+            <div class="inp grow"><div class="ph" style="width:40%;"></div></div>
+            <div class="inp" style="width:110px;"><div class="ph" style="width:55%;"></div></div>
+            <div class="inp" style="width:110px;"><div class="ph" style="width:55%;"></div></div>
+            <div class="btn">查询</div>
+            <div class="btn">重置</div>
+            <div class="grow"></div>
+            <span class="tag">42 条记录</span>
+          </div>
+        </div>
+        <div class="tbl" style="margin-top:14px;">
+          <span class="anno" style="position:absolute;">3</span>
+          <div class="tr hd">
+            <div class="b dk cell" style="width:130px;height:7px;"></div>
+            <div class="b dk cell" style="width:40px;height:7px;"></div>
+            <div class="b dk cell grow" style="height:7px;"></div>
+            <div class="b dk cell" style="width:120px;height:7px;"></div>
+            <div class="b dk cell" style="width:80px;height:7px;"></div>
+            <div class="b dk cell" style="width:60px;height:7px;"></div>
+            <div class="b dk cell" style="width:110px;height:7px;"></div>
+            <div class="b dk cell" style="width:90px;height:7px;"></div>
+          </div>
+          <div class="tr">
+            <div class="row cell" style="width:130px;gap:8px;"><div class="circ" style="width:22px;height:22px;"></div><div><div class="b dk" style="width:44px;height:7px;"></div><div class="b lt" style="width:56px;height:5px;margin-top:4px;"></div></div></div>
+            <div class="b cell" style="width:40px;height:7px;"></div>
+            <div class="b lt cell grow" style="height:7px;"></div>
+            <div class="b cell" style="width:120px;height:7px;"></div>
+            <div class="b cell" style="width:80px;height:7px;"></div>
+            <div class="b cell" style="width:60px;height:7px;"></div>
+            <div class="b cell" style="width:110px;height:7px;"></div>
+            <div class="row cell" style="width:90px;gap:8px;"><div class="b dk" style="width:26px;height:7px;"></div><div class="b dk" style="width:26px;height:7px;"></div></div>
+          </div>
+          <div class="tr"><div class="row cell" style="width:130px;gap:8px;"><div class="circ" style="width:22px;height:22px;"></div><div><div class="b dk" style="width:44px;height:7px;"></div><div class="b lt" style="width:56px;height:5px;margin-top:4px;"></div></div></div><div class="b cell" style="width:40px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:120px;height:7px;"></div><div class="b cell" style="width:80px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:110px;height:7px;"></div><div class="row cell" style="width:90px;gap:8px;"><div class="b dk" style="width:26px;height:7px;"></div><div class="b dk" style="width:26px;height:7px;"></div></div></div>
+          <div class="tr"><div class="row cell" style="width:130px;gap:8px;"><div class="circ" style="width:22px;height:22px;"></div><div><div class="b dk" style="width:44px;height:7px;"></div><div class="b lt" style="width:56px;height:5px;margin-top:4px;"></div></div></div><div class="b cell" style="width:40px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:120px;height:7px;"></div><div class="b cell" style="width:80px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:110px;height:7px;"></div><div class="row cell" style="width:90px;gap:8px;"><div class="b dk" style="width:26px;height:7px;"></div><div class="b dk" style="width:26px;height:7px;"></div></div></div>
+          <div class="tr"><div class="row cell" style="width:130px;gap:8px;"><div class="circ" style="width:22px;height:22px;"></div><div><div class="b dk" style="width:44px;height:7px;"></div><div class="b lt" style="width:56px;height:5px;margin-top:4px;"></div></div></div><div class="b cell" style="width:40px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:120px;height:7px;"></div><div class="b cell" style="width:80px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:110px;height:7px;"></div><div class="row cell" style="width:90px;gap:8px;"><div class="b dk" style="width:26px;height:7px;"></div><div class="b dk" style="width:26px;height:7px;"></div></div></div>
+          <div class="tr"><div class="row cell" style="width:130px;gap:8px;"><div class="circ" style="width:22px;height:22px;"></div><div><div class="b dk" style="width:44px;height:7px;"></div><div class="b lt" style="width:56px;height:5px;margin-top:4px;"></div></div></div><div class="b cell" style="width:40px;height:7px;"></div><div class="b lt cell grow" style="height:7px;"></div><div class="b cell" style="width:120px;height:7px;"></div><div class="b cell" style="width:80px;height:7px;"></div><div class="b cell" style="width:60px;height:7px;"></div><div class="b cell" style="width:110px;height:7px;"></div><div class="row cell" style="width:90px;gap:8px;"><div class="b dk" style="width:26px;height:7px;"></div><div class="b dk" style="width:26px;height:7px;"></div></div></div>
+        </div>
+        <div class="pager">
+          <span class="anno">4</span>
+          <div class="b lt" style="width:90px;height:7px;"></div>
+          <div class="pg"><div class="p">‹</div><div class="p on">1</div><div class="p">2</div><div class="p">3</div><div class="p">›</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h4>注释 · ANNOTATIONS</h4>
+      <ul>
+        <li><span class="anno">1</span>工具栏：刷新 · 导出/导入 CSV · 新增（按页面类型切换主按钮文案）</li>
+        <li><span class="anno">2</span>筛选区：关键字 + 毕业年份 + 学院下拉，右侧显示命中条数</li>
+        <li><span class="anno">3</span>数据表格：首列头像+姓名+学号，行尾操作列（编辑/删除；审核页为 通过/驳回）</li>
+        <li><span class="anno">4</span>分页器：左侧总数提示，右侧页码，超 10 条分页展示</li>
+        <li><span class="anno">5</span>模板复用：/destinations /colleges /audit /users /notices 共用此骨架，仅列字段与操作不同</li>
+        <li><span class="anno">6</span>新增/编辑弹出对话框，删除需二次确认</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 5. 系统设置 ============ -->
+  <section class="sheet">
+    <div class="sheet-head"><h2>05 系统设置</h2><small>SCREEN / SETTINGS</small></div>
+    <div class="chrome">
+      <div class="chrome-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url"><i>/settings</i></div></div>
+      <div class="stage">
+        <div class="wf-top">
+          <div class="circ" style="width:30px;height:30px;"></div>
+          <div><div class="b dk" style="width:110px;height:9px;"></div><div class="b lt" style="width:150px;height:5px;margin-top:4px;"></div></div>
+          <div class="navpills grow" style="justify-content:center;">
+            <div class="np"><div class="b lt" style="width:20px;"></div></div>
+            <div class="np"><div class="b lt" style="width:34px;"></div></div>
+            <div class="np"><div class="b lt" style="width:34px;"></div></div>
+            <div class="np"><div class="b lt" style="width:30px;"></div></div>
+            <div class="np"><div class="b lt" style="width:36px;"></div></div>
+            <div class="np on"><div class="b dk" style="width:28px;"></div></div>
+          </div>
+          <div class="inp" style="width:180px;height:26px;"><div class="ph" style="width:60%;"></div></div>
+          <div class="circ" style="width:22px;height:22px;"></div><div class="circ" style="width:22px;height:22px;"></div><div class="circ" style="width:22px;height:22px;"></div>
+          <div class="circ" style="width:26px;height:26px;"></div>
+        </div>
+        <div style="margin:18px 0 14px;">
+          <div class="b dk" style="width:90px;height:7px;"></div>
+          <div class="b dk" style="width:120px;height:16px;margin-top:7px;"></div>
+        </div>
+        <div class="row" style="gap:14px; align-items:flex-start;">
+          <div class="grow" style="flex:2; display:flex; flex-direction:column; gap:14px;">
+            <div class="panel">
+              <div class="ph-head"><span class="anno">1</span><div class="b dk" style="width:110px;height:9px;"></div><div class="grow"></div><span class="tag">GENERAL</span></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div><div class="b lt" style="width:60px;height:6px;margin-bottom:6px;"></div><div class="inp"><div class="ph" style="width:50%;"></div></div></div>
+                <div><div class="b lt" style="width:60px;height:6px;margin-bottom:6px;"></div><div class="inp"><div class="ph" style="width:50%;"></div></div></div>
+              </div>
+              <div style="margin-top:12px;"><div class="b lt" style="width:120px;height:6px;margin-bottom:6px;"></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="tag">签约就业</span><span class="tag">升学</span><span class="tag">灵活就业</span><span class="tag">+ 添加</span></div></div>
+            </div>
+            <div class="panel">
+              <div class="ph-head"><div class="b dk" style="width:130px;height:9px;"></div><div class="grow"></div><span class="tag">POLICY</span></div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="row" style="justify-content:space-between;"><div><div class="b dk" style="width:130px;height:7px;"></div><div class="b lt" style="width:200px;height:5px;margin-top:5px;"></div></div><div class="circ" style="width:34px;height:18px;border-radius:999px;"></div></div>
+                <div class="row" style="justify-content:space-between;"><div><div class="b dk" style="width:130px;height:7px;"></div><div class="b lt" style="width:200px;height:5px;margin-top:5px;"></div></div><div class="circ" style="width:34px;height:18px;border-radius:999px;"></div></div>
+                <div class="row" style="justify-content:space-between;"><div><div class="b dk" style="width:130px;height:7px;"></div><div class="b lt" style="width:200px;height:5px;margin-top:5px;"></div></div><span class="anno">2</span><div class="circ" style="width:34px;height:18px;border-radius:999px;"></div></div>
+              </div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; gap:14px;">
+            <div class="panel"><div class="ph-head"><div class="b dk" style="width:80px;height:9px;"></div></div><div style="display:flex;flex-direction:column;gap:9px;"><div class="row" style="justify-content:space-between;"><div class="b lt" style="width:80px;height:6px;"></div><div class="b dk" style="width:50px;height:7px;"></div></div><div class="row" style="justify-content:space-between;"><div class="b lt" style="width:80px;height:6px;"></div><div class="b dk" style="width:50px;height:7px;"></div></div><div class="row" style="justify-content:space-between;"><div class="b lt" style="width:80px;height:6px;"></div><div class="b dk" style="width:50px;height:7px;"></div></div></div><span class="anno">3</span></div>
+            <div class="panel"><div class="ph-head"><div class="b dk" style="width:70px;height:9px;"></div></div><div class="btn grow" style="width:100%;"><span class="anno" style="margin-right:6px;">4</span>导出备份</div></div>
+            <div class="panel"><div class="ph-head"><div class="b dk" style="width:100px;height:9px;"></div></div><div class="row" style="gap:8px;"><div class="btn grow">载入演示数据</div><div class="btn">清空</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h4>注释 · ANNOTATIONS</h4>
+      <ul>
+        <li><span class="anno">1</span>基础配置：平台名称 / 统计年份 / 毕业去向类别（标签可增删）</li>
+        <li><span class="anno">2</span>策略开关组：审核流程 / 备份策略，toggle 即时生效</li>
+        <li><span class="anno">3</span>平台状态卡：运行模式三项只读指标</li>
+        <li><span class="anno">4</span>数据备份：导出当前可见业务数据</li>
+        <li><span class="anno">5</span>右栏为辅助操作区，主表单居左占 2/3 宽</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 6. 交互状态补充 ============ -->
+  <section class="sheet">
+    <div class="sheet-head"><h2>06 关键交互状态</h2><small>INTERACTION STATES</small></div>
+    <div class="row" style="gap:16px; align-items:flex-start;">
+      <div class="panel grow" style="flex:1;">
+        <div class="ph-head"><span class="anno">1</span><div class="b dk" style="width:120px;height:9px;"></div></div>
+        <div class="bo" style="padding:14px;">
+          <div class="row" style="gap:8px;"><div class="circ" style="width:22px;height:22px;"></div><div class="b dk" style="width:110px;height:9px;"></div><div class="grow"></div><div class="b" style="width:16px;height:9px;"></div></div>
+          <div style="margin-top:12px;"><div class="b lt" style="width:50px;height:6px;margin-bottom:6px;"></div><div class="inp"><div class="ph" style="width:50%;"></div></div></div>
+          <div style="margin-top:10px;"><div class="b lt" style="width:50px;height:6px;margin-bottom:6px;"></div><div class="inp"><div class="ph" style="width:35%;"></div></div></div>
+          <div class="row" style="gap:8px; justify-content:flex-end; margin-top:14px;"><div class="btn">取消</div><div class="btn solid">保存</div></div>
+        </div>
+      </div>
+      <div class="panel grow" style="flex:1;">
+        <div class="ph-head"><span class="anno">2</span><div class="b dk" style="width:120px;height:9px;"></div></div>
+        <div class="bo" style="padding:14px; border-style:dashed;">
+          <div class="row" style="gap:10px;"><div class="circ" style="width:26px;height:26px;"></div><div class="grow"><div class="b dk" style="width:150px;height:9px;"></div><div class="b lt" style="width:230px;height:6px;margin-top:7px;"></div></div></div>
+          <div class="row" style="gap:8px; justify-content:flex-end; margin-top:14px;"><div class="btn">再想想</div><div class="btn solid" style="border-color:#e05252; color:#c74a4a;">确认删除</div></div>
+        </div>
+      </div>
+      <div class="panel grow" style="flex:1;">
+        <div class="ph-head"><span class="anno">3</span><div class="b dk" style="width:120px;height:9px;"></div></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="row" style="gap:8px;"><div class="b dk" style="width:8px;height:8px;border-radius:50%;"></div><div class="grow"><div class="b dk" style="width:70%;height:7px;"></div><div class="b lt" style="width:90%;height:6px;margin-top:5px;"></div></div><div class="b lt" style="width:40px;height:6px;"></div></div>
+          <div class="row" style="gap:8px;"><div class="b dk" style="width:8px;height:8px;border-radius:50%;"></div><div class="grow"><div class="b dk" style="width:60%;height:7px;"></div><div class="b lt" style="width:85%;height:6px;margin-top:5px;"></div></div><div class="b lt" style="width:40px;height:6px;"></div></div>
+          <div class="row" style="gap:8px;"><div class="b lt" style="width:8px;height:8px;border-radius:50%;"></div><div class="grow"><div class="b lt" style="width:65%;height:7px;"></div><div class="b lt" style="width:80%;height:6px;margin-top:5px;"></div></div><div class="b lt" style="width:40px;height:6px;"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h4>注释 · ANNOTATIONS</h4>
+      <ul>
+        <li><span class="anno">1</span>新增/编辑对话框：表单双列，取消/保存主次分明</li>
+        <li><span class="anno">2</span>删除确认：危险操作独立警示样式，需显式确认</li>
+        <li><span class="anno">3</span>通知下拉面板：未读圆点 + 标题 + 摘要 + 时间</li>
+        <li><span class="anno">4</span>加载态：数据请求中面板显示骨架占位，避免布局跳动</li>
+        <li><span class="anno">5</span>空态：表格无数据时展示插画占位 + 引导按钮</li>
+        <li><span class="anno">6</span>移动端（&lt;1240px）：导航收进汉堡抽屉，网格降为单列</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

@@ -4,7 +4,7 @@ const STORAGE_KEY = 'employment-theme'
 
 const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
 export const theme = reactive({
-  mode: stored === 'light' ? 'light' : 'dark'
+  mode: stored === 'dark' ? 'dark' : 'light'
 })
 
 export function applyTheme() {
@@ -23,38 +23,43 @@ export function toggleTheme() {
 
 export const isDark = computed(() => theme.mode === 'dark')
 
+// Aurora Violet — 图表配色与界面主色同源
 export const chartTheme = computed(() => {
   if (theme.mode === 'dark') {
     return {
-      text: '#9db3d4',
-      textStrong: '#e8f2ff',
-      axis: '#24405f',
-      split: '#1a304b',
-      surface: 'rgba(14,29,48,0.86)',
-      border: '#24405f',
-      accent: '#5b9dff',
-      cyan: '#2ee6d6',
-      purple: '#a98bff',
-      orange: '#ffb45e',
-      pink: '#ff7c9c',
-      green: '#39d3a4',
-      palette: ['#5b9dff', '#2ee6d6', '#a98bff', '#ffb45e', '#39d3a4', '#ff7c9c']
+      text: '#a49ecb',
+      textStrong: '#f0edff',
+      axis: '#39335c',
+      split: '#2a2650',
+      surface: 'rgba(24, 21, 42, 0.96)',
+      border: '#39335c',
+      accent: '#8b7cf8',
+      accentRgb: '139, 124, 248',
+      cyan: '#52d0c8',
+      cyanRgb: '82, 208, 200',
+      purple: '#b39bff',
+      orange: '#f5a25c',
+      pink: '#f4728f',
+      green: '#4ad295',
+      palette: ['#8b7cf8', '#52d0c8', '#f4728f', '#f5a25c', '#4ad295', '#b39bff']
     }
   }
   return {
-    text: '#71849f',
-    textStrong: '#1d3557',
-    axis: '#d9e3f0',
-    split: '#eaf0f8',
-    surface: 'rgba(255,255,255,0.96)',
-    border: '#e1e9f4',
-    accent: '#3b7cff',
-    cyan: '#16b8c8',
-    purple: '#8f6bf0',
-    orange: '#f2a445',
-    pink: '#f4728f',
-    green: '#17b889',
-    palette: ['#3b7cff', '#16b8c8', '#8f6bf0', '#f2a445', '#17b889', '#f4728f']
+    text: '#7c7894',
+    textStrong: '#221e3d',
+    axis: '#e3e0f2',
+    split: '#eeecf8',
+    surface: 'rgba(255, 255, 255, 0.98)',
+    border: '#e7e4f6',
+    accent: '#6c5ce7',
+    accentRgb: '108, 92, 231',
+    cyan: '#0ea5b5',
+    cyanRgb: '14, 165, 181',
+    purple: '#9066f0',
+    orange: '#d98a2b',
+    pink: '#e05580',
+    green: '#1f9e63',
+    palette: ['#6c5ce7', '#0ea5b5', '#e05580', '#d98a2b', '#1f9e63', '#9066f0']
   }
 })
 

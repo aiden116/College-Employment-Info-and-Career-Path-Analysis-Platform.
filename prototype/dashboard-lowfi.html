@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>低保真线框图 · 就业运行总览</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: #000; font: 12px/1.5 "Microsoft YaHei", Arial, sans-serif; }
+  .sheet { width: 1280px; margin: 24px auto; background: #fff; border: 1px solid #000; padding: 24px; position: relative; }
+  h1 { font-size: 18px; font-weight: 400; margin: 0 0 4px; padding-bottom: 8px; border-bottom: 2px solid #000; }
+  .meta { font-size: 11px; color: #555; margin-bottom: 14px; }
+  .legend { display: flex; gap: 22px; font-size: 11px; border: 1px solid #888; padding: 8px 12px; margin-bottom: 18px; background: #f7f7f7; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 14px; height: 10px; vertical-align: middle; margin-right: 5px; border: 1px solid #333; }
+  .sw.line { background: #fff; }
+  .sw.img { background: repeating-linear-gradient(45deg, #ddd, #ddd 4px, #fff 4px, #fff 8px); }
+  .sw.txt { background: #ccc; border-color: #888; }
+  .app { display: grid; grid-template-columns: 180px minmax(0, 1fr); border: 1px solid #000; position: relative; }
+  .side { border-right: 1px solid #000; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .brand { height: 32px; border: 1px solid #333; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
+  .nav { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .nav div { border: 1px solid #999; padding: 8px 10px; background: #fff; }
+  .nav div.active { border: 2px solid #000; background: #eee; }
+  .side .role { margin-top: auto; border-top: 1px solid #ccc; padding-top: 8px; font-size: 11px; color: #555; }
+  .main { padding: 14px; min-width: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #000; padding-bottom: 10px; margin-bottom: 12px; }
+  .crumb { font-size: 11px; color: #444; }
+  .acts { display: flex; gap: 6px; }
+  .btn { border: 1px solid #333; padding: 5px 10px; background: #fff; font-size: 11px; }
+  .btn.dark { background: #000; color: #fff; border-color: #000; }
+  .page-title { font-size: 16px; font-weight: 400; margin: 0 0 2px; }
+  .page-sub { font-size: 11px; color: #555; margin-bottom: 12px; }
+  .hero { display: grid; grid-template-columns: 1.4fr .6fr .7fr; gap: 10px; border: 1px solid #000; padding: 12px; margin-bottom: 10px; }
+  .hero .gauge { width: 96px; height: 96px; border: 2px solid #333; border-radius: 50%; display: grid; place-items: center; margin: auto; font-size: 14px; }
+  .hero .sidebox { border: 1px solid #777; padding: 8px; margin-bottom: 8px; }
+  .lbl { font-size: 11px; color: #444; }
+  .val { font-size: 18px; margin-top: 4px; }
+  .tags { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .tag { border: 1px solid #888; padding: 4px 8px; font-size: 11px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kpi { border: 1px solid #333; padding: 10px; }
+  .kpi .val { font-size: 20px; margin: 4px 0; }
+  .line { height: 6px; background: #ccc; margin-top: 4px; }
+  .charts { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; margin-bottom: 10px; }
+  .card { border: 1px solid #000; padding: 10px; background: #fff; }
+  .card h3 { font-size: 12px; font-weight: 400; margin: 0 0 2px; border-bottom: 1px solid #ddd; padding-bottom: 6px; }
+  .card .desc { font-size: 10px; color: #666; margin-bottom: 8px; }
+  .g7 { grid-column: span 7; }
+  .g5 { grid-column: span 5; }
+  .g4 { grid-column: span 4; }
+  .g12 { grid-column: span 12; }
+  .ph { border: 1px solid #777; background: repeating-linear-gradient(45deg, #e6e6e6, #e6e6e6 5px, #fff 5px, #fff 10px); height: 90px; display: grid; place-items: center; font-size: 11px; color: #444; }
+  .rrow { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #ddd; padding: 6px 0; }
+  .rrow:last-child { border-bottom: 0; }
+  .nbox { width: 18px; height: 18px; border: 1px solid #666; display: grid; place-items: center; font-size: 10px; }
+  .tline { height: 8px; background: #ccc; flex: 1; }
+  .bar { height: 6px; background: #ddd; width: 60%; border: 1px solid #999; }
+  .bottom { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; }
+  .callout { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #000; color: #fff; display: grid; place-items: center; font-size: 11px; border: 2px solid #fff; outline: 1px solid #000; z-index: 2; }
+  .notes { margin-top: 20px; border-top: 2px solid #000; padding-top: 12px; }
+  .notes h2 { font-size: 14px; font-weight: 400; margin: 0 0 8px; }
+  .notes ol { margin: 0; padding-left: 22px; font-size: 12px; line-height: 1.8; }
+  .notes b { font-weight: 400; border-bottom: 1px solid #666; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>低保真线框图 · 就业运行总览</h1>
+  <div class="meta">图纸编号 LP-01 / 桌面端 1440×900 / 黑白灰度 · 仅表达结构与交互位置</div>
+  <div class="legend">
+    <span><i class="sw line"></i>线框容器</span>
+    <span><i class="sw img"></i>图片 / 图表占位</span>
+    <span><i class="sw txt"></i>文本占位（XXXX）</span>
+    <span><i class="sw" style="background:#000"></i>主操作</span>
+    <span>①—⑧ 标注编号见下方说明</span>
+  </div>
+
+  <div class="app">
+    <span class="callout" style="left:158px;top:48px">1</span>
+    <span class="callout" style="right:18px;top:18px">2</span>
+    <span class="callout" style="right:170px;top:18px">3</span>
+    <span class="callout" style="left:206px;top:102px">4</span>
+    <span class="callout" style="left:206px;top:190px">5</span>
+    <span class="callout" style="left:222px;top:268px">6</span>
+    <span class="callout" style="left:760px;top:296px">7</span>
+    <span class="callout" style="left:222px;top:520px">8</span>
+
+    <aside class="side">
+      <div class="brand">就业分析平台</div>
+      <div class="nav">
+        <div class="active">总览</div>
+        <div>学生档案</div>
+        <div>毕业去向</div>
+        <div>审核中心</div>
+        <div>多维分析</div>
+        <div>学院管理</div>
+        <div>用户管理</div>
+        <div>通知公告</div>
+        <div>系统设置</div>
+      </div>
+      <div class="role">角色：管理员　XXXX</div>
+    </aside>
+
+    <div class="main">
+      <div class="top">
+        <div class="crumb">线框原型 / 总览 / 就业运行总览</div>
+        <div class="acts">
+          <span class="btn">2026 届 ▾</span>
+          <span class="btn">刷新</span>
+          <span class="btn dark">导出报告</span>
+          <span class="btn">头像</span>
+        </div>
+      </div>
+      <div class="page-title">就业运行总览</div>
+      <div class="page-sub">毕业去向、审核进度与多维指标一屏掌控</div>
+
+      <section class="hero">
+        <div>
+          <div class="lbl">2026 届 · 实时数据</div>
+          <div class="line" style="height:14px;width:72%;background:#999;margin-top:10px"></div>
+          <div class="line" style="width:46%"></div>
+          <div class="tags">
+            <span class="tag">签约就业 XXXX</span>
+            <span class="tag">升学深造 XXXX</span>
+            <span class="tag">灵活就业 XXXX</span>
+          </div>
+        </div>
+        <div class="gauge">XX.X%</div>
+        <div>
+          <div class="sidebox"><div class="lbl">待落实学生</div><div class="val">XXXX</div></div>
+          <div class="sidebox"><div class="lbl">待审核去向</div><div class="val">XXXX</div></div>
+        </div>
+      </section>
+
+      <section class="kpis">
+        <div class="kpi"><span class="lbl">毕业生总数</span><div class="val">XX,XXX</div><div class="line"></div></div>
+        <div class="kpi"><span class="lbl">已落实人数</span><div class="val">XX,XXX</div><div class="line"></div></div>
+        <div class="kpi"><span class="lbl">总体落实率</span><div class="val">XX.X%</div><div class="line"></div></div>
+        <div class="kpi"><span class="lbl">升学人数</span><div class="val">X,XXX</div><div class="line"></div></div>
+        <div class="kpi"><span class="lbl">待落实人数</span><div class="val">X,XXX</div><div class="line"></div></div>
+      </section>
+
+      <section class="charts">
+        <article class="card g7">
+          <h3>近五年就业趋势</h3>
+          <div class="desc">就业落实率与升学贡献率变化</div>
+          <div class="ph">折线图占位</div>
+          <div style="display:flex;gap:10px;margin-top:8px;font-size:10px;color:#444"><span>— 图例 A</span><span>— 图例 B</span></div>
+        </article>
+        <article class="card g5">
+          <h3>毕业去向分布</h3>
+          <div class="desc">各类去向人数与占比</div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="ph" style="width:92px;height:92px;border-radius:50%;flex:0 0 92px">环图</div>
+            <div style="flex:1"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line" style="width:70%"></div></div>
+          </div>
+        </article>
+        <article class="card g4">
+          <h3>学院落实率排名</h3>
+          <div class="desc">按已审核落实人数统计</div>
+          <div class="rrow"><span class="nbox">1</span><span class="tline"></span><span class="bar"></span><span>XX%</span></div>
+          <div class="rrow"><span class="nbox">2</span><span class="tline" style="flex:0 0 64%"></span><span class="bar" style="width:48%"></span><span>XX%</span></div>
+          <div class="rrow"><span class="nbox">3</span><span class="tline" style="flex:0 0 58%"></span><span class="bar" style="width:40%"></span><span>XX%</span></div>
+          <div class="rrow"><span class="nbox">4</span><span class="tline" style="flex:0 0 52%"></span><span class="bar" style="width:34%"></span><span>XX%</span></div>
+        </article>
+        <article class="card g4">
+          <h3>就业地区分布</h3>
+          <div class="desc">基于已审核签约与就业记录</div>
+          <div class="rrow"><span style="width:40px">地区 A</span><span class="bar"></span><span>XX%</span></div>
+          <div class="rrow"><span style="width:40px">地区 B</span><span class="bar" style="width:48%"></span><span>XX%</span></div>
+          <div class="rrow"><span style="width:40px">地区 C</span><span class="bar" style="width:40%"></span><span>XX%</span></div>
+          <div class="rrow"><span style="width:40px">地区 D</span><span class="bar" style="width:32%"></span><span>XX%</span></div>
+        </article>
+        <article class="card g4">
+          <h3>月度落实动态</h3>
+          <div class="desc">按毕业去向落实日期统计</div>
+          <div class="ph">柱状图占位</div>
+        </article>
+        <article class="card g12">
+          <h3>学院综合能力画像</h3>
+          <div class="desc">落实、升学、审核与覆盖度多维对比</div>
+          <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:12px">
+            <div class="ph" style="height:124px">雷达图占位</div>
+            <div>
+              <div class="rrow"><span class="nbox">●</span><span class="tline"></span></div>
+              <div class="rrow"><span class="nbox">●</span><span class="tline" style="flex:0 0 70%"></span></div>
+              <div class="rrow"><span class="nbox">●</span><span class="tline" style="flex:0 0 58%"></span></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="bottom">
+        <article class="card">
+          <h3>最新就业动态</h3>
+          <div class="rrow"><span class="nbox" style="flex:0 0 24px;width:24px;height:24px;border-radius:50%">X</span><span class="tline"></span><span class="btn" style="padding:2px 6px">状态</span></div>
+          <div class="rrow"><span class="nbox" style="flex:0 0 24px;width:24px;height:24px;border-radius:50%">X</span><span class="tline" style="flex:0 0 82%"></span><span class="btn" style="padding:2px 6px">状态</span></div>
+          <div class="rrow"><span class="nbox" style="flex:0 0 24px;width:24px;height:24px;border-radius:50%">X</span><span class="tline" style="flex:0 0 74%"></span><span class="btn" style="padding:2px 6px">状态</span></div>
+        </article>
+        <article class="card">
+          <h3>待处理事项</h3>
+          <div class="rrow"><span class="nbox">□</span><span class="tline"></span><span>XX</span></div>
+          <div class="rrow"><span class="nbox">□</span><span class="tline" style="flex:0 0 66%"></span><span>XX</span></div>
+          <div class="rrow"><span class="nbox">□</span><span class="tline" style="flex:0 0 72%"></span><span>XX</span></div>
+        </article>
+        <article class="card">
+          <h3>系统公告</h3>
+          <div class="rrow"><span class="nbox" style="width:6px;height:6px;border-radius:50%"></span><span class="tline"></span></div>
+          <div class="rrow"><span class="nbox" style="width:6px;height:6px;border-radius:50%"></span><span class="tline" style="flex:0 0 74%"></span></div>
+          <div class="rrow"><span class="nbox" style="width:6px;height:6px;border-radius:50%"></span><span class="tline" style="flex:0 0 80%"></span></div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <section class="notes">
+    <h2>标注说明</h2>
+    <ol>
+      <li><b>全局导航</b>：左侧固定侧栏，当前页「总览」以加粗线框标识；点击各条目切换业务模块。</li>
+      <li><b>顶栏操作区</b>：头像入口、主题切换占位；右侧主操作「导出报告」以实心块表示优先级。</li>
+      <li><b>年份筛选</b>：下拉选择毕业届别，切换后整页统计数据联动刷新。</li>
+      <li><b>实时指标区</b>：左侧核心结论文案 + 中部落实率仪表 + 右侧待办数字；数字位均为占位。</li>
+      <li><b>关键指标卡</b>：5 项 KPI 横向平铺，每项含标签、数值与迷你趋势占位。</li>
+      <li><b>图表矩阵</b>：趋势 / 环图 / 排名 / 地区 / 月度 / 雷达，斜线块代表后续填入真实图表。</li>
+      <li><b>排名与分布</b>：列表行由序号、文本占位、进度条、数值四段构成，行间以细线分隔。</li>
+      <li><b>底部信息区</b>：动态、待办、公告三栏；列表项点击后跳转对应业务页。</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>

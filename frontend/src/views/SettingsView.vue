@@ -12,8 +12,8 @@
     <div class="settings-grid">
       <section class="panel main-settings">
         <div class="panel-head">
-          <div><h3>基础配置</h3><p>平台名称、统计年份与毕业去向类别</p></div>
-          <el-tag effect="plain" round>GENERAL</el-tag>
+          <div><span class="panel-kicker">GENERAL</span><h3>基础配置</h3><p>平台名称、统计年份与毕业去向类别</p></div>
+          <el-tag effect="plain" round>CONFIG</el-tag>
         </div>
 
         <div class="setting-row">
@@ -33,8 +33,8 @@
 
         <div class="section-divider"></div>
         <div class="panel-head">
-          <div><h3>审核与数据策略</h3><p>控制就业信息审核流程与备份策略</p></div>
-          <el-tag effect="plain" round>POLICY</el-tag>
+          <div><span class="panel-kicker">POLICY</span><h3>审核与数据策略</h3><p>控制就业信息审核流程与备份策略</p></div>
+          <el-tag effect="plain" round>RULES</el-tag>
         </div>
         <div class="setting-row">
           <div><b>审核策略</b><small>就业信息审核流程说明</small></div>
@@ -52,7 +52,7 @@
 
       <aside class="settings-side">
         <section class="panel info-panel">
-          <div class="panel-head"><div><h3>平台状态</h3><p>当前运行模式概览</p></div></div>
+          <div class="panel-head"><div><span class="panel-kicker">STATUS</span><h3>平台状态</h3><p>当前运行模式概览</p></div></div>
           <div class="info-row"><span>运行模式</span><b :class="demo ? 'warn' : 'ok'">{{ demo ? '演示数据模式' : '后端服务模式' }}</b></div>
           <div class="info-row"><span>当前主题</span><b>{{ theme.mode === 'dark' ? '深色' : '浅色' }}</b></div>
           <div class="info-row"><span>数据版本</span><b>v1.0</b></div>
@@ -61,13 +61,13 @@
         </section>
 
         <section class="panel">
-          <div class="panel-head"><div><h3>数据备份</h3><p>导出当前可访问的业务数据</p></div></div>
+          <div class="panel-head"><div><span class="panel-kicker">BACKUP</span><h3>数据备份</h3><p>导出当前可访问的业务数据</p></div></div>
           <p class="side-desc">将学生、去向、学院、用户、公告与配置导出为 JSON 文件，便于本地留存。</p>
           <el-button class="side-btn" :icon="Download" :loading="exporting" @click="exportBackup">导出数据快照</el-button>
         </section>
 
         <section class="panel danger-panel">
-          <div class="panel-head"><div><h3>演示数据管理</h3><p>仅影响当前浏览器本地数据</p></div></div>
+          <div class="panel-head"><div><span class="panel-kicker">DEMO DATA</span><h3>演示数据管理</h3><p>仅影响当前浏览器本地数据</p></div></div>
           <p class="side-desc">重置后所有本地新增、编辑与审核记录将恢复为初始演示数据。</p>
           <el-button class="side-btn" type="danger" plain :icon="RefreshLeft" @click="resetDemo">重置演示数据</el-button>
         </section>
@@ -184,9 +184,10 @@ export default {
 <style scoped>
 .settings-page { display: flex; flex-direction: column; gap: 18px; }
 .settings-grid { display: grid; grid-template-columns: 1.5fr 0.75fr; gap: 16px; align-items: start; }
-.panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow); padding: 20px; }
+.panel { position: relative; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow); padding: 20px; backdrop-filter: blur(12px); transition: var(--transition); }
+.panel:hover { border-color: rgba(var(--accent-rgb), 0.28); }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
-.panel-head h3 { margin: 0; font-size: 15px; color: var(--text-strong); }
+.panel-head h3 { margin: 0; font-size: 15px; color: var(--text-strong); font-weight: 700; }
 .panel-head p { margin: 5px 0 0; font-size: 10px; color: var(--text-muted); }
 .setting-row { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--border-soft); }
 .setting-row:last-child { border-bottom: 0; }

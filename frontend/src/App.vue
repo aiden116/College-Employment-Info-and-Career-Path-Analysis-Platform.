@@ -2,40 +2,17 @@
   <router-view v-if="$route.path === '/login'" />
 
   <div v-else class="app-shell">
-    <aside class="sidebar" :class="{ collapsed }">
-      <div class="brand">
-        <div class="brand-mark"><el-icon><DataAnalysis /></el-icon></div>
-        <div v-show="!collapsed" class="brand-text">
-          <b>高校就业分析平台</b>
-          <small>EMPLOYMENT ANALYTICS</small>
-        </div>
-      </div>
-
-      <AppNav :collapsed="collapsed" :pending-count="pendingCount" />
-
-      <div v-show="!collapsed" class="sidebar-bottom">
-        <div class="network-art"><i></i><i></i><i></i><i></i><span></span></div>
-        <p>数据驱动就业<br />让每一份努力都有方向</p>
-        <small>UNIVERSITY · DATA · FUTURE</small>
-      </div>
-
-      <button class="collapse-btn" type="button" @click="collapsed = !collapsed">
-        <el-icon><component :is="collapsed ? 'Right' : 'Left'" /></el-icon>
-      </button>
-    </aside>
-
-    <main class="main-shell" :class="{ 'sidebar-collapsed': collapsed }">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="mobile-menu" type="button" @click="drawerVisible = true">
-            <el-icon><Menu /></el-icon>
-          </button>
-          <div class="crumb">
-            <span>高校就业信息与去向分析平台</span>
-            <el-icon><ArrowRight /></el-icon>
-            <b>{{ pageTitle }}</b>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" @click="$router.push('/')">
+          <div class="brand-mark"><el-icon><DataAnalysis /></el-icon></div>
+          <div class="brand-text">
+            <b>高校就业分析平台</b>
+            <small>EMPLOYMENT ANALYTICS</small>
           </div>
         </div>
+
+        <AppNav class="desktop-nav" :pending-count="pendingCount" />
 
         <div class="top-actions">
           <el-button
@@ -105,18 +82,26 @@
               </el-dropdown-menu>
             </template>
           </el-dropdown>
+
+          <button class="mobile-menu" type="button" @click="drawerVisible = true">
+            <el-icon><Menu /></el-icon>
+          </button>
         </div>
-      </header>
+      </div>
+    </header>
 
+    <main class="page-wrap">
       <section class="page-content"><router-view /></section>
-
-      <footer class="footer">
-        <span>© 2026 高校学生就业信息与去向分析平台</span>
-        <span>数据 · 监测 · 分析 · 服务</span>
-      </footer>
     </main>
 
-    <el-drawer v-model="drawerVisible" direction="ltr" size="260px" :with-header="false" class="mobile-drawer">
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>© 2026 高校学生就业信息与去向分析平台</span>
+        <span>数据 · 监测 · 分析 · 服务</span>
+      </div>
+    </footer>
+
+    <el-drawer v-model="drawerVisible" direction="ltr" size="264px" :with-header="false" class="mobile-drawer">
       <div class="brand drawer-brand">
         <div class="brand-mark"><el-icon><DataAnalysis /></el-icon></div>
         <div class="brand-text">
@@ -124,7 +109,7 @@
           <small>EMPLOYMENT ANALYTICS</small>
         </div>
       </div>
-      <AppNav :pending-count="pendingCount" @click="drawerVisible = false" />
+      <AppNav direction="vertical" :pending-count="pendingCount" @click="drawerVisible = false" />
     </el-drawer>
   </div>
 </template>
@@ -136,18 +121,6 @@ import { Search } from '@element-plus/icons-vue'
 import AppNav from './components/AppNav.vue'
 import { theme, toggleTheme } from './theme'
 
-const TITLES = {
-  '/': '就业运行总览',
-  '/students': '学生档案管理',
-  '/destinations': '就业去向管理',
-  '/analysis': '多维统计分析',
-  '/colleges': '学院与专业',
-  '/audit': '审核中心',
-  '/users': '用户与权限',
-  '/notices': '通知公告',
-  '/settings': '系统设置'
-}
-
 export default {
   name: 'App',
   components: { AppNav },
@@ -155,7 +128,6 @@ export default {
     return {
       Search,
       theme,
-      collapsed: false,
       drawerVisible: false,
       searchText: '',
       notices: [],
@@ -164,15 +136,11 @@ export default {
       user: JSON.parse(localStorage.getItem('employment-user') || '{}')
     }
   },
-  computed: {
-    pageTitle() {
-      return TITLES[this.$route.path] || '工作台'
-    }
-  },
   watch: {
     '$route.path'() {
       this.drawerVisible = false
       this.loadMeta()
+      this.demo = isDemoMode()
       this.user = JSON.parse(localStorage.getItem('employment-user') || '{}')
     }
   },

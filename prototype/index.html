@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurora Violet 设计原型图 · 高校就业分析平台</title>
+<style>
+  :root {
+    --violet: #6c5ce7;
+    --violet-soft: rgba(108, 92, 231, 0.08);
+    --ink: #2d2a3f;
+    --muted: #8a87a0;
+    --bg: #f6f5fb;
+    --card: #ffffff;
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 500px at 8% -10%, rgba(108,92,231,.10), transparent 60%),
+      radial-gradient(800px 500px at 95% 0%, rgba(244,114,143,.08), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    padding: 48px 32px 80px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .hero { margin-bottom: 44px; }
+  .hero .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px;
+    color: var(--violet); background: var(--violet-soft);
+    padding: 7px 16px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .hero .kicker i {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--violet); box-shadow: 0 0 0 4px rgba(108,92,231,.2);
+  }
+  .hero h1 { font-size: 40px; letter-spacing: -1px; line-height: 1.2; }
+  .hero h1 span {
+    background: linear-gradient(120deg, var(--violet), #b06ee0 55%, #f4728f);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { margin-top: 12px; color: var(--muted); font-size: 15px; max-width: 640px; line-height: 1.7; }
+  .meta { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .meta span {
+    font-size: 12px; color: var(--muted);
+    background: var(--card); border-radius: 999px; padding: 6px 14px;
+    box-shadow: 0 2px 10px rgba(60,50,120,.06);
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .shot { background: var(--card); border-radius: var(--radius); padding: 14px; box-shadow: 0 10px 34px rgba(60,50,120,.10); transition: transform .25s, box-shadow .25s; }
+  .shot:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgba(60,50,120,.16); }
+  .shot.wide { grid-column: 1 / -1; }
+  .shot img { width: 100%; display: block; border-radius: 10px; border: 1px solid rgba(60,50,120,.08); }
+  .shot .cap { display: flex; justify-content: space-between; align-items: center; padding: 12px 6px 4px; }
+  .shot .cap b { font-size: 15px; }
+  .shot .cap small { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: 12px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker"><i></i>AURORA VIOLET · UI 原型图集</span>
+    <h1>高校就业分析平台 <span>界面设计原型</span></h1>
+    <p>顶栏导航布局 · 云白画布 · 紫罗兰主色 · 玻璃卡片。以下为各页面明暗双主题的实际渲染设计稿（2x 高清），与线上实现 1:1 对应。</p>
+    <div class="meta">
+      <span>10 张设计稿</span><span>明 / 暗双主题</span><span>1440 × 1000 @2x</span><span>2026.11</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <figure class="shot wide">
+      <img src="screenshots/01-login.png" alt="登录页">
+      <figcaption class="cap"><b>登录页</b><small>01 · LOGIN</small></figcaption>
+    </figure>
+    <figure class="shot wide">
+      <img src="screenshots/02-dashboard-light.png" alt="驾驶舱浅色">
+      <figcaption class="cap"><b>数据驾驶舱 · 浅色</b><small>02 · DASHBOARD / LIGHT</small></figcaption>
+    </figure>
+    <figure class="shot wide">
+      <img src="screenshots/03-dashboard-dark.png" alt="驾驶舱深色">
+      <figcaption class="cap"><b>数据驾驶舱 · 紫夜</b><small>03 · DASHBOARD / DARK</small></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/04-analysis-light.png" alt="多维分析浅色">
+      <figcaption class="cap"><b>多维统计分析 · 浅色</b><small>04 · ANALYSIS</small></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/08-analysis-dark.png" alt="多维分析深色">
+      <figcaption class="cap"><b>多维统计分析 · 紫夜</b><small>08 · ANALYSIS / DARK</small></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/05-data-students-light.png" alt="学生档案">
+      <figcaption class="cap"><b>学生档案管理</b><small>05 · STUDENTS</small></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/06-data-destinations-light.png" alt="毕业去向">
+      <figcaption class="cap"><b>毕业去向管理</b><small>06 · DESTINATIONS</small></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/07-settings-light.png" alt="系统设置">
+      <figcaption class="cap"><b>系统设置</b><small>07 · SETTINGS</small></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/09-audit-light.png" alt="审核中心">
+      <figcaption class="cap"><b>审核中心</b><small>09 · AUDIT</small></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/10-notices-light.png" alt="通知公告">
+      <figcaption class="cap"><b>通知公告</b><small>10 · NOTICES</small></figcaption>
+    </figure>
+  </main>
+
+  <footer>EMPLOYMENT ANALYTICS · AURORA VIOLET DESIGN SYSTEM</footer>
+</div>
+</body>
+</html>

@@ -36,8 +36,8 @@ export default {
     change: { type: String, default: '' },
     hint: { type: String, default: '较上一周期' },
     icon: { type: String, default: 'DataAnalysis' },
-    color: { type: String, default: '#5b9dff' },
-    tint: { type: String, default: 'rgba(91,157,255,0.14)' },
+    color: { type: String, default: '#6c5ce7' },
+    tint: { type: String, default: 'rgba(108,92,231,0.10)' },
     down: { type: Boolean, default: false },
     spark: { type: Array, default: () => [] }
   },

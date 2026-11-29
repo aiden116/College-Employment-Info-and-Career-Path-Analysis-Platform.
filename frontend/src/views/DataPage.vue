@@ -669,8 +669,8 @@ export default {
 </script>
 
 <style scoped>
-.data-page { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow); }
+.data-page { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel { position: relative; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow); backdrop-filter: blur(12px); transition: var(--transition); }
 .import-upload { display: inline-flex; }
 .audit-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .audit-card { padding: 16px 18px; overflow: hidden; position: relative; }

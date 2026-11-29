@@ -17,7 +17,8 @@
 
     <section class="analysis-banner panel">
       <div>
-        <span class="banner-tag">ANALYSIS SNAPSHOT</span>
+        <span class="panel-kicker">ANALYSIS SNAPSHOT</span>
+        <span class="banner-tag">LIVE</span>
         <h2>{{ college || '全校' }} · {{ year }} 届就业画像</h2>
         <p>共纳入 {{ overview.graduateCount }} 名毕业生、{{ overview.destinationCount }} 条毕业去向记录。</p>
       </div>
@@ -40,7 +41,7 @@
     <section class="analysis-grid">
       <article class="panel span-8">
         <div class="panel-head">
-          <div><h3>历年落实率走势</h3><p>筛选学院后按届别重算</p></div>
+          <div><span class="panel-kicker">TREND / 05Y</span><h3>历年落实率走势</h3><p>筛选学院后按届别重算</p></div>
           <el-tag effect="plain" round>TREND</el-tag>
         </div>
         <ChartPanel :option="trendOption" :height="275" :loading="loading" />
@@ -48,35 +49,35 @@
 
       <article class="panel span-4">
         <div class="panel-head">
-          <div><h3>去向结构</h3><p>已审核记录类型分布</p></div>
+          <div><span class="panel-kicker">DISTRIBUTION</span><h3>去向结构</h3><p>已审核记录类型分布</p></div>
         </div>
         <ChartPanel :option="pieOption" :height="275" :loading="loading" />
       </article>
 
       <article class="panel span-6">
         <div class="panel-head">
-          <div><h3>学院落实率对比</h3><p>按毕业生规模与落实人数计算</p></div>
+          <div><span class="panel-kicker">COLLEGE COMPARE</span><h3>学院落实率对比</h3><p>按毕业生规模与落实人数计算</p></div>
         </div>
         <ChartPanel :option="collegeOption" :height="280" :loading="loading" />
       </article>
 
       <article class="panel span-6">
         <div class="panel-head">
-          <div><h3>行业流向</h3><p>已审核就业记录所属行业</p></div>
+          <div><span class="panel-kicker">INDUSTRY FLOW</span><h3>行业流向</h3><p>已审核就业记录所属行业</p></div>
         </div>
         <ChartPanel :option="industryOption" :height="280" :loading="loading" />
       </article>
 
       <article class="panel span-7">
         <div class="panel-head">
-          <div><h3>月度落实曲线</h3><p>累计落实人数与当月新增</p></div>
+          <div><span class="panel-kicker">MOMENTUM</span><h3>月度落实曲线</h3><p>累计落实人数与当月新增</p></div>
         </div>
         <ChartPanel :option="monthlyOption" :height="270" :loading="loading" />
       </article>
 
       <article class="panel span-5">
         <div class="panel-head">
-          <div><h3>能力雷达</h3><p>多维指标对标</p></div>
+          <div><span class="panel-kicker">CAPABILITY RADAR</span><h3>能力雷达</h3><p>多维指标对标</p></div>
         </div>
         <ChartPanel :option="radarOption" :height="270" :loading="loading" />
       </article>
@@ -84,7 +85,7 @@
 
     <section class="panel matrix-panel">
       <div class="panel-head">
-        <div><h3>学院就业质量矩阵</h3><p>可横向比较各学院关键指标</p></div>
+        <div><span class="panel-kicker">QUALITY MATRIX</span><h3>学院就业质量矩阵</h3><p>可横向比较各学院关键指标</p></div>
         <el-tag effect="plain">{{ matrixRows.length }} 个学院</el-tag>
       </div>
       <el-table :data="matrixRows" stripe style="width: 100%" :default-sort="{ prop: 'rate', order: 'descending' }">
@@ -173,13 +174,15 @@ export default {
         xAxis: { type: 'category', boundaryGap: false, data: data.years, axisLine: { lineStyle: { color: t.axis } }, axisTick: { show: false }, axisLabel: { color: t.text } },
         yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%', color: t.text }, splitLine: { lineStyle: { color: t.split, type: 'dashed' } } },
         series: [
-          { name: '落实率', type: 'line', smooth: true, symbolSize: 7, data: data.rates, lineStyle: { width: 3 }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: t.accent, opacity: 0.3 }, { offset: 1, color: t.accent, opacity: 0 }]) } },
+          { name: '落实率', type: 'line', smooth: true, symbolSize: 7, data: data.rates, lineStyle: { width: 3 }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: `rgba(${t.accentRgb},0.18)` }, { offset: 1, color: `rgba(${t.accentRgb},0.01)` }]) } },
           { name: '升学贡献', type: 'line', smooth: true, symbolSize: 5, data: data.studyRates, lineStyle: { width: 2, type: 'dashed' } }
         ]
       }
     },
     pieOption() {
       const t = this.colors
+      const rows = this.summary?.destinations || []
+      const total = rows.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
       return {
         color: t.palette,
         tooltip: { trigger: 'item', backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.textStrong } },
@@ -187,8 +190,8 @@ export default {
         series: [{
           type: 'pie', radius: ['50%', '75%'], center: ['33%', '50%'],
           itemStyle: { borderColor: t.surface, borderWidth: 3, borderRadius: 5 },
-          label: { show: true, position: 'center', color: t.textStrong, fontSize: 13, formatter: 'TOPIC\n{value}', lineHeight: 20 },
-          data: this.summary?.destinations || []
+          label: { show: true, position: 'center', color: t.textStrong, fontSize: 13, formatter: `共 ${total} 条\n已审核`, lineHeight: 20 },
+          data: rows
         }]
       }
     },
@@ -251,7 +254,7 @@ export default {
           indicator: radar.indicators.map(name => ({ name, max: 100 })),
           axisName: { color: t.text, fontSize: 10 },
           splitLine: { lineStyle: { color: t.split } },
-          splitArea: { areaStyle: { color: ['transparent', 'rgba(120,150,200,0.05)'] } },
+          splitArea: { areaStyle: { color: ['transparent', 'rgba(140,170,130,0.05)'] } },
           axisLine: { lineStyle: { color: t.axis } }
         },
         series: [{ type: 'radar', symbolSize: 3, data: radar.series }]
@@ -294,19 +297,20 @@ export default {
 </script>
 
 <style scoped>
-.analysis { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+.analysis { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel { position: relative; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow); padding: 20px; min-width: 0; backdrop-filter: blur(12px); transition: var(--transition); overflow: hidden; }
+.panel:hover { border-color: rgba(var(--accent-rgb), 0.28); }
 .filter-select { width: 112px; }
 .filter-select.wide { width: 190px; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
-.panel-head h3 { margin: 0; font-size: 14px; color: var(--text-strong); }
+.panel-head h3 { margin: 0; font-size: 14px; color: var(--text-strong); font-weight: 700; }
 .panel-head p { margin: 5px 0 0; font-size: 10px; color: var(--text-muted); }
 .analysis-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   background: radial-gradient(circle at 12% 30%, var(--accent-soft), transparent 45%), var(--panel);
 }
-.banner-tag { font-size: 9px; letter-spacing: 2px; color: var(--accent); }
-.analysis-banner h2 { margin: 10px 0 7px; font-size: 22px; color: var(--text-strong); letter-spacing: -0.4px; }
+.banner-tag { display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); font-size: 9px; font-weight: 700; letter-spacing: 1px; vertical-align: middle; }
+.analysis-banner h2 { margin: 10px 0 7px; font-size: 22px; color: var(--text-strong); letter-spacing: -0.4px; font-weight: 800; }
 .analysis-banner p { margin: 0; font-size: 11px; color: var(--text-muted); }
 .banner-score { min-width: 130px; text-align: center; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); }
 .banner-score span, .banner-score small { display: block; font-size: 10px; color: var(--text-muted); }
